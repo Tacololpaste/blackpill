@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Black Pill | Protocol</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&family=Outfit:wght@400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.02);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent-gradient: linear-gradient(135deg, #ffffff 0%, #333333 100%);
+            --bg: #050505;
+            --text: #f9fafb;
+            --accent: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: var(--bg); 
+            background-image: radial-gradient(circle at 50% -20%, #1a1a1a, transparent);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        .top-credit {
+            text-align: center;
+            padding: 30px 10px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: #fff;
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1); text-shadow: 0 0 20px rgba(255,255,255,0.6); }
+            100% { opacity: 0.4; transform: scale(0.98); }
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            backdrop-filter: blur(15px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--glass-border);
+            background: rgba(5, 5, 5, 0.8);
+        }
+
+        .logo { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.5rem; color: var(--accent); letter-spacing: 2px; }
+        
+        .nav-links button {
+            background: none; border: none; color: #666; padding: 10px 15px; cursor: pointer;
+            font-weight: 600; transition: 0.3s; text-transform: uppercase; font-size: 0.75rem;
+        }
+        .nav-links button.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+
+        .hero-hub {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+
+        .main-stat {
+            background: var(--accent-gradient);
+            padding: 40px;
+            border-radius: 24px;
+            color: black;
+        }
+
+        .checklist-item {
+            display: flex; align-items: center; gap: 12px; margin: 12px 0;
+            padding: 15px; background: rgba(255, 255, 255, 0.03); border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        input[type="checkbox"] { accent-color: #000; width: 20px; height: 20px; cursor: pointer; }
+
+        .progress-ring { height: 8px; width: 100%; background: rgba(0,0,0,0.1); border-radius: 10px; margin-top: 15px; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; background: black; transition: 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+
+        .tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .page { display: none; }
+        .page.active { display: block; }
+
+        #time-display { font-family: 'JetBrains Mono'; font-size: 0.9rem; color: #666; }
+        
+        /* SCANNER STYLES */
+        .scan-container {
+            border: 2px dashed #333;
+            padding: 60px 20px;
+            border-radius: 20px;
+            text-align: center;
+            transition: 0.5s;
+        }
+        .scan-container.unlocked {
+            border: 2px solid var(--accent);
+            background: rgba(255,255,255,0.05);
+        }
+        #scanner-upload-btn {
+            background: white;
+            color: black;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: none;
+            margin: 20px auto;
+        }
+
+        .scan-window {
+            position: relative;
+            max-width: 400px;
+            margin: 20px auto;
+            display: none;
+            overflow: hidden;
+            border-radius: 10px;
+        }
+
+        #scanner-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--accent);
+            box-shadow: 0 0 15px var(--accent);
+            z-index: 10;
+        }
+
+        @keyframes scanMove {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+
+        .results-box {
+            display: none;
+            margin-top: 30px;
+            text-align: left;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: #bbb;
+            border-top: 1px solid #333;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-credit">Made by flako2krazy</div>
+
+<nav>
+    <div class="logo">BLACK PILL</div>
+    <div class="nav-links">
+        <button onclick="showPage('hub', this)" class="active">Daily Routine</button>
+        <button onclick="showPage('analysis', this)">Biometrics</button>
+        <button onclick="showPage('intel', this)">Intel</button>
+    </div>
+    <div id="time-display">00:00:00</div>
+</nav>
+
+<div class="container">
+    
+    <div id="hub" class="page active">
+        <div class="hero-hub">
+            <div class="main-stat">
+                <h1 style="font-family: 'Outfit'; font-size: 2.2rem; margin-bottom: 10px;">Protocol: Active</h1>
+                <p style="opacity: 0.8; font-size: 0.9rem;">"Consistency over intensity."</p>
+                <div style="margin-top: 30px;">
+                    <div class="progress-ring"><div class="progress-fill" id="hub-progress"></div></div>
+                </div>
+            </div>
+            <div class="card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; border-color: white;">
+                <h3 id="xp-display" style="font-size: 2.5rem; font-family: 'JetBrains Mono';">0</h3>
+                <p style="color: #666; font-size: 0.7rem; text-transform: uppercase;">Points</p>
+            </div>
+        </div>
+
+        <div style="margin-top: 40px;">
+            <div class="tool-grid">
+                <div class="card">
+                    <h3 style="margin-bottom: 15px; font-size: 1rem; color: #aaa;">// NUTRITION</h3>
+                    <div class="checklist-item"><input type="checkbox" onchange="updateXp()"> <span>Bananas (2-3)</span></div>
+                    <div class="checklist-item"><input type="checkbox" onchange="updateXp()"> <span>3L Water</span></div>
+                    <div class="checklist-item"><input type="checkbox" onchange="updateXp()"> <span>No Processed Sugar</span></div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 15px; font-size: 1rem; color: #aaa;">// HYGIENE</h3>
+                    <div class="checklist-item"><input type="checkbox" onchange="updateXp()"> <span>Skincare Routine</span></div>
+                    <div class="checklist-item"><input type="checkbox" onchange="updateXp()"> <span>SPF 50</span></div>
+                    <div class="checklist-item"><input type="checkbox" onchange="updateXp()"> <span>Dental Care</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="analysis" class="page">
+        <div class="card">
+            <h2 style="font-family: 'Outfit'; margin-bottom: 20px; text-align: center;">Diagnostic Protocol</h2>
+            <div id="scan-box" class="scan-container">
+                <p id="lock-msg" style="color: #666; font-family: 'JetBrains Mono';">SYSTEM LOCKED: NEED 300 POINTS</p>
+                <input type="file" id="selfie-input" accept="image/*" style="display: none;" onchange="handleFile(this)">
+                <button id="scanner-upload-btn" onclick="document.getElementById('selfie-input').click()">Upload Photo</button>
+                
+                <div class="scan-window" id="scan-window">
+                    <div id="scanner-line"></div>
+                    <img id="selfie-preview" src="" style="width: 100%; display: block;">
+                </div>
+
+                <div id="results" class="results-box">
+                    <p style="color: var(--accent); margin-bottom: 10px;">[ SELF-IMPROVEMENT STRATEGY ]</p>
+                    <ul style="list-style: none; color: #bbb; line-height: 1.8;">
+                        <li>> <strong style="color: #fff;">Skin Texture:</strong> Focus on double-cleansing and SPF to maintain clarity.</li>
+                        <li>> <strong style="color: #fff;">Facial Tension:</strong> Practice jaw relaxation and posture drills.</li>
+                        <li>> <strong style="color: #fff;">Eye Vitality:</strong> Prioritize 7-9 hours of sleep and hydration.</li>
+                        <li>> <strong style="color: #fff;">Grooming:</strong> Maintain hair and eyebrow health to frame features.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="intel" class="page">
+        <div class="card"><h2>Intel Brief</h2><p style="color:#888;">Growth requires discipline.</p></div>
+    </div>
+
+</div>
+
+<script>
+    function updateClock() {
+        document.getElementById('time-display').innerText = new Date().toLocaleTimeString();
+    }
+    setInterval(updateClock, 1000);
+
+    function showPage(pageId, btn) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function updateXp() {
+        const checks = document.querySelectorAll('input[type="checkbox"]');
+        const checked = Array.from(checks).filter(c => c.checked).length;
+        const score = checked * 100;
+        
+        document.getElementById('xp-display').innerText = score;
+        document.getElementById('hub-progress').style.width = (checked / checks.length * 100) + '%';
+
+        const scanBox = document.getElementById('scan-box');
+        const lockMsg = document.getElementById('lock-msg');
+        const uploadBtn = document.getElementById('scanner-upload-btn');
+
+        if (score >= 300) {
+            scanBox.classList.add('unlocked');
+            lockMsg.innerText = "SYSTEM UNLOCKED: BIOMETRICS READY";
+            lockMsg.style.color = "#fff";
+            uploadBtn.style.display = "block";
+        } else {
+            scanBox.classList.remove('unlocked');
+            lockMsg.innerText = "SYSTEM LOCKED: NEED 300 POINTS";
+            lockMsg.style.color = "#666";
+            uploadBtn.style.display = "none";
+        }
+    }
+
+    function handleFile(input) {
+        const file = input.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('selfie-preview');
+                const windowDiv = document.getElementById('scan-window');
+                const line = document.getElementById('scanner-line');
+                const uploadBtn = document.getElementById('scanner-upload-btn');
+                const lockMsg = document.getElementById('lock-msg');
+
+                preview.src = e.target.result;
+                windowDiv.style.display = "block";
+                uploadBtn.style.display = "none";
+                lockMsg.style.display = "none";
+                
+                line.style.animation = "scanMove 3s linear infinite";
+
+                setTimeout(() => {
+                    line.style.display = "none";
+                    document.getElementById('results').style.display = "block";
+                }, 3000);
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+</script>
+</body>
+</html>
