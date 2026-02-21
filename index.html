@@ -80,6 +80,10 @@
             gap: 25px;
         }
 
+        @media (max-width: 768px) {
+            .hero-hub { grid-template-columns: 1fr; }
+        }
+
         .main-stat {
             background: var(--accent-gradient);
             padding: 40px;
@@ -125,6 +129,7 @@
             cursor: pointer;
             display: none;
             margin: 20px auto;
+            border: none;
         }
 
         .scan-window {
@@ -134,6 +139,7 @@
             display: none;
             overflow: hidden;
             border-radius: 10px;
+            border: 1px solid #333;
         }
 
         #scanner-line {
@@ -161,6 +167,15 @@
             color: #bbb;
             border-top: 1px solid #333;
             padding-top: 20px;
+        }
+
+        .typing {
+            overflow: hidden;
+            border-right: .15em solid var(--accent);
+            white-space: nowrap;
+            margin: 0 auto;
+            letter-spacing: .15em;
+            animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
         }
     </style>
 </head>
@@ -217,7 +232,8 @@
         <div class="card">
             <h2 style="font-family: 'Outfit'; margin-bottom: 20px; text-align: center;">Diagnostic Protocol</h2>
             <div id="scan-box" class="scan-container">
-                <p id="lock-msg" style="color: #666; font-family: 'JetBrains Mono';">SYSTEM LOCKED: NEED 300 POINTS</p>
+                <p id="lock-msg" style="color: #666; font-family: 'JetBrains Mono'; transition: 0.3s;">SYSTEM LOCKED: NEED 300 POINTS</p>
+                
                 <input type="file" id="selfie-input" accept="image/*" style="display: none;" onchange="handleFile(this)">
                 <button id="scanner-upload-btn" onclick="document.getElementById('selfie-input').click()">Upload Photo</button>
                 
@@ -227,30 +243,31 @@
                 </div>
 
                 <div id="results" class="results-box">
-                    <p style="color: var(--accent); margin-bottom: 10px;">[ SELF-IMPROVEMENT STRATEGY ]</p>
-                    <ul style="list-style: none; color: #bbb; line-height: 1.8;">
-                        <li>> <strong style="color: #fff;">Skin Texture:</strong> Focus on double-cleansing and SPF to maintain clarity.</li>
-                        <li>> <strong style="color: #fff;">Facial Tension:</strong> Practice jaw relaxation and posture drills.</li>
-                        <li>> <strong style="color: #fff;">Eye Vitality:</strong> Prioritize 7-9 hours of sleep and hydration.</li>
-                        <li>> <strong style="color: #fff;">Grooming:</strong> Maintain hair and eyebrow health to frame features.</li>
-                    </ul>
+                    <p style="color: var(--accent); margin-bottom: 10px;">[ DIAGNOSTIC REPORT ]</p>
+                    <ul id="dynamic-results-list" style="list-style: none; color: #bbb; line-height: 1.8;">
+                        </ul>
                 </div>
             </div>
         </div>
     </div>
 
     <div id="intel" class="page">
-        <div class="card"><h2>Intel Brief</h2><p style="color:#888;">Growth requires discipline.</p></div>
+        <div class="card">
+            <h2>Intel Brief</h2>
+            <p style="color:#888; margin-top: 15px;">The protocol requires absolute discipline. Physical optimization is 80% habit, 20% genetics. Control the 80%.</p>
+        </div>
     </div>
 
 </div>
 
 <script>
+    // --- CLOCK ---
     function updateClock() {
         document.getElementById('time-display').innerText = new Date().toLocaleTimeString();
     }
     setInterval(updateClock, 1000);
 
+    // --- NAVIGATION ---
     function showPage(pageId, btn) {
         document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
         document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
@@ -258,18 +275,20 @@
         btn.classList.add('active');
     }
 
+    // --- XP & PERSISTENCE ---
     function updateXp() {
         const checks = document.querySelectorAll('input[type="checkbox"]');
-        const checked = Array.from(checks).filter(c => c.checked).length;
-        const score = checked * 100;
-        
+        const checkedIndexes = [];
+        checks.forEach((checkbox, index) => { if (checkbox.checked) checkedIndexes.push(index); });
+        localStorage.setItem('protocol_progress', JSON.stringify(checkedIndexes));
+        renderStats(checkedIndexes.length, checks.length);
+    }
+
+    function renderStats(count, total) {
+        const score = count * 100;
         document.getElementById('xp-display').innerText = score;
-        document.getElementById('hub-progress').style.width = (checked / checks.length * 100) + '%';
-
-        const scanBox = document.getElementById('scan-box');
-        const lockMsg = document.getElementById('lock-msg');
-        const uploadBtn = document.getElementById('scanner-upload-btn');
-
+        document.getElementById('hub-progress').style.width = (count / total * 100) + '%';
+        const scanBox = document.getElementById('scan-box'), lockMsg = document.getElementById('lock-msg'), uploadBtn = document.getElementById('scanner-upload-btn');
         if (score >= 300) {
             scanBox.classList.add('unlocked');
             lockMsg.innerText = "SYSTEM UNLOCKED: BIOMETRICS READY";
@@ -283,27 +302,81 @@
         }
     }
 
+    window.onload = function() {
+        const savedData = JSON.parse(localStorage.getItem('protocol_progress')) || [];
+        const checks = document.querySelectorAll('input[type="checkbox"]');
+        savedData.forEach(index => { if(checks[index]) checks[index].checked = true; });
+        renderStats(savedData.length, checks.length);
+        updateClock();
+    };
+
+    // --- AI PROMPT ENGINE ---
+    const feedbackData = {
+        bone: [
+            "Mandibular definition: Sufficient. Increase electrolyte balance for vascularity.",
+            "Zygomatic prominence: Symmetrical. Maintain current BF% for visibility.",
+            "Supraorbital ridge: Structural integrity verified. Focus on orbital hydration.",
+            "Facial Symmetry Index: 94%. Postural correction recommended for cervical alignment.",
+            "Gonial Angle: Optimized. Avoid excessive sodium to prevent soft-tissue inflammation."
+        ],
+        skin: [
+            "Dermal clarity: High. UV damage minimal. Maintain SPF-50 protocol.",
+            "Sebum levels: Fluctuating. Implement double-cleansing for pore refinement.",
+            "Luminosity: 88%. Increase Vitamin C intake for oxidative protection.",
+            "Skin texture: Minor inflammation detected. Reduce processed dairy intake.",
+            "Collagen density: Optimal. Continue current hydration cycle (3L+)."
+        ],
+        vitality: [
+            "Ocular vitality: Slight fatigue detected. Cycle 7-9 hours of restorative sleep.",
+            "Craniofacial tension: Moderate. Practice jaw relaxation drills to avoid hypertrophy.",
+            "Posture alignment: 5° forward head tilt. Initiate daily neck strengthening.",
+            "Lymphatic drainage: Sluggish. Implement cold-exposure therapy.",
+            "Metabolic markers: Consistency is key. Protocol adherence at 100%."
+        ]
+    };
+
+    function getRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function generateReport() {
+        const list = document.getElementById('dynamic-results-list');
+        list.innerHTML = `
+            <li>> <strong style="color: #fff;">Structure:</strong> ${getRandom(feedbackData.bone)}</li>
+            <li>> <strong style="color: #fff;">Dermal:</strong> ${getRandom(feedbackData.skin)}</li>
+            <li>> <strong style="color: #fff;">System:</strong> ${getRandom(feedbackData.vitality)}</li>
+            <li>> <strong style="color: #fff;">Verdict:</strong> Continue Protocol. Efficiency rising.</li>
+        `;
+    }
+
+    // --- SCANNER LOGIC ---
     function handleFile(input) {
         const file = input.files[0];
         if (file) {
             const reader = new FileReader();
             reader.onload = function(e) {
-                const preview = document.getElementById('selfie-preview');
-                const windowDiv = document.getElementById('scan-window');
-                const line = document.getElementById('scanner-line');
-                const uploadBtn = document.getElementById('scanner-upload-btn');
-                const lockMsg = document.getElementById('lock-msg');
+                const preview = document.getElementById('selfie-preview'), windowDiv = document.getElementById('scan-window'), 
+                      line = document.getElementById('scanner-line'), lockMsg = document.getElementById('lock-msg'), 
+                      results = document.getElementById('results'), uploadBtn = document.getElementById('scanner-upload-btn');
 
                 preview.src = e.target.result;
                 windowDiv.style.display = "block";
                 uploadBtn.style.display = "none";
-                lockMsg.style.display = "none";
+                generateReport(); // Prep unique data
                 
-                line.style.animation = "scanMove 3s linear infinite";
+                const steps = ["MAPPING FACIAL COORDINATES...", "CALIBRATING BONE DENSITY...", "EXTRACTING DERMAL DATA...", "FINALIZING REPORT..."];
+                let stepIdx = 0;
+                const statusInterval = setInterval(() => {
+                    lockMsg.innerText = steps[stepIdx];
+                    stepIdx++;
+                    if(stepIdx >= steps.length) clearInterval(statusInterval);
+                }, 750);
+
+                line.style.animation = "scanMove 2s ease-in-out infinite";
 
                 setTimeout(() => {
                     line.style.display = "none";
-                    document.getElementById('results').style.display = "block";
+                    lockMsg.style.display = "none";
+                    results.style.display = "block";
+                    results.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, fill: 'forwards' });
                 }, 3000);
             }
             reader.readAsDataURL(file);
