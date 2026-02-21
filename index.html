@@ -22,6 +22,7 @@
             color: var(--text);
             font-family: 'Inter', sans-serif;
             min-height: 100vh;
+            overflow-x: hidden;
         }
 
         .top-credit {
@@ -43,143 +44,69 @@
         }
 
         nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px 5%;
-            backdrop-filter: blur(15px);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            border-bottom: 1px solid var(--glass-border);
-            background: rgba(5, 5, 5, 0.8);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 5%; backdrop-filter: blur(15px); position: sticky; top: 0;
+            z-index: 1000; border-bottom: 1px solid var(--glass-border); background: rgba(5, 5, 5, 0.8);
         }
 
         .logo { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.5rem; color: var(--accent); letter-spacing: 2px; }
-        
+        .nav-links { display: flex; align-items: center; gap: 10px; }
         .nav-links button {
             background: none; border: none; color: #666; padding: 10px 15px; cursor: pointer;
             font-weight: 600; transition: 0.3s; text-transform: uppercase; font-size: 0.75rem;
         }
         .nav-links button.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+        
+        #audio-control { 
+            border: 1px solid #333; border-radius: 5px; cursor: pointer; 
+            padding: 5px 10px; font-size: 0.6rem; font-family: 'JetBrains Mono';
+            color: #fff; transition: 0.3s;
+        }
 
         .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+        .card { background: var(--glass); backdrop-filter: blur(15px); border: 1px solid var(--glass-border); border-radius: 20px; padding: 30px; margin-bottom: 25px; }
 
-        .card {
-            background: var(--glass);
-            backdrop-filter: blur(15px);
-            border: 1px solid var(--glass-border);
-            border-radius: 20px;
-            padding: 30px;
-            margin-bottom: 25px;
+        .hero-hub { display: grid; grid-template-columns: 2fr 1fr; gap: 25px; }
+        @media (max-width: 768px) { .hero-hub { grid-template-columns: 1fr; } }
+
+        .main-stat { 
+            background: var(--accent-gradient); padding: 40px; border-radius: 24px; color: black; 
+            transition: transform 0.2s ease-out;
+        }
+        
+        /* Audio Beat Effect */
+        .main-stat.pulse-active { animation: beat 0.8s infinite alternate ease-in-out; }
+        @keyframes beat {
+            from { transform: scale(1); box-shadow: 0 0 0px rgba(255,255,255,0); }
+            to { transform: scale(1.01); box-shadow: 0 0 30px rgba(255,255,255,0.1); }
         }
 
-        .hero-hub {
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 25px;
-        }
-
-        @media (max-width: 768px) {
-            .hero-hub { grid-template-columns: 1fr; }
-        }
-
-        .main-stat {
-            background: var(--accent-gradient);
-            padding: 40px;
-            border-radius: 24px;
-            color: black;
-        }
-
-        .checklist-item {
-            display: flex; align-items: center; gap: 12px; margin: 12px 0;
-            padding: 15px; background: rgba(255, 255, 255, 0.03); border-radius: 12px;
-            border: 1px solid rgba(255,255,255,0.05);
-        }
+        .checklist-item { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 15px; background: rgba(255, 255, 255, 0.03); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
         input[type="checkbox"] { accent-color: #000; width: 20px; height: 20px; cursor: pointer; }
 
         .progress-ring { height: 8px; width: 100%; background: rgba(0,0,0,0.1); border-radius: 10px; margin-top: 15px; overflow: hidden; }
         .progress-fill { height: 100%; width: 0%; background: black; transition: 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
 
-        .tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
         .page { display: none; }
         .page.active { display: block; }
-
         #time-display { font-family: 'JetBrains Mono'; font-size: 0.9rem; color: #666; }
+
+        .scan-container { border: 2px dashed #333; padding: 60px 20px; border-radius: 20px; text-align: center; transition: 0.5s; }
+        .scan-container.unlocked { border: 2px solid var(--accent); background: rgba(255,255,255,0.05); }
+        #scanner-upload-btn { background: white; color: black; padding: 15px 30px; border-radius: 10px; font-weight: 800; text-transform: uppercase; cursor: pointer; display: none; margin: 20px auto; border: none; }
+        .scan-window { position: relative; max-width: 400px; margin: 20px auto; display: none; overflow: hidden; border-radius: 10px; border: 1px solid #333; }
+        #scanner-line { position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: var(--accent); box-shadow: 0 0 15px var(--accent); z-index: 10; }
+        @keyframes scanMove { 0% { top: 0%; } 100% { top: 100%; } }
+
+        .results-box { display: none; margin-top: 30px; text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: #bbb; border-top: 1px solid #333; padding-top: 20px; }
+        .stat-val { color: #fff; font-weight: bold; }
         
-        /* SCANNER STYLES */
-        .scan-container {
-            border: 2px dashed #333;
-            padding: 60px 20px;
-            border-radius: 20px;
-            text-align: center;
-            transition: 0.5s;
-        }
-        .scan-container.unlocked {
-            border: 2px solid var(--accent);
-            background: rgba(255,255,255,0.05);
-        }
-        #scanner-upload-btn {
-            background: white;
-            color: black;
-            padding: 15px 30px;
-            border-radius: 10px;
-            font-weight: 800;
-            text-transform: uppercase;
-            cursor: pointer;
-            display: none;
-            margin: 20px auto;
-            border: none;
-        }
-
-        .scan-window {
-            position: relative;
-            max-width: 400px;
-            margin: 20px auto;
-            display: none;
-            overflow: hidden;
-            border-radius: 10px;
-            border: 1px solid #333;
-        }
-
-        #scanner-line {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 4px;
-            background: var(--accent);
-            box-shadow: 0 0 15px var(--accent);
-            z-index: 10;
-        }
-
-        @keyframes scanMove {
-            0% { top: 0%; }
-            100% { top: 100%; }
-        }
-
-        .results-box {
-            display: none;
-            margin-top: 30px;
-            text-align: left;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-            color: #bbb;
-            border-top: 1px solid #333;
-            padding-top: 20px;
-        }
-
-        .typing {
-            overflow: hidden;
-            border-right: .15em solid var(--accent);
-            white-space: nowrap;
-            margin: 0 auto;
-            letter-spacing: .15em;
-            animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
-        }
+        #player-hide { position: absolute; left: -9999px; top: -9999px; pointer-events: none; }
     </style>
 </head>
 <body>
+
+<div id="player-hide"><div id="player"></div></div>
 
 <div class="top-credit">Made by flako2krazy</div>
 
@@ -189,41 +116,36 @@
         <button onclick="showPage('hub', this)" class="active">Daily Routine</button>
         <button onclick="showPage('analysis', this)">Biometrics</button>
         <button onclick="showPage('intel', this)">Intel</button>
+        <button id="audio-control" onclick="toggleAudio()">SYSTEM AUDIO: LOADING</button>
     </div>
     <div id="time-display">00:00:00</div>
 </nav>
 
 <div class="container">
-    
     <div id="hub" class="page active">
         <div class="hero-hub">
-            <div class="main-stat">
+            <div id="main-stat-card" class="main-stat">
                 <h1 style="font-family: 'Outfit'; font-size: 2.2rem; margin-bottom: 10px;">Protocol: Active</h1>
                 <p style="opacity: 0.8; font-size: 0.9rem;">"Consistency over intensity."</p>
-                <div style="margin-top: 30px;">
-                    <div class="progress-ring"><div class="progress-fill" id="hub-progress"></div></div>
-                </div>
+                <div class="progress-ring"><div class="progress-fill" id="hub-progress"></div></div>
             </div>
-            <div class="card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; border-color: white;">
+            <div class="card" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
                 <h3 id="xp-display" style="font-size: 2.5rem; font-family: 'JetBrains Mono';">0</h3>
                 <p style="color: #666; font-size: 0.7rem; text-transform: uppercase;">Points</p>
             </div>
         </div>
-
-        <div style="margin-top: 40px;">
-            <div class="tool-grid">
-                <div class="card">
-                    <h3 style="margin-bottom: 15px; font-size: 1rem; color: #aaa;">// NUTRITION</h3>
-                    <div class="checklist-item"><input type="checkbox" onchange="updateXp()"> <span>Bananas (2-3)</span></div>
-                    <div class="checklist-item"><input type="checkbox" onchange="updateXp()"> <span>3L Water</span></div>
-                    <div class="checklist-item"><input type="checkbox" onchange="updateXp()"> <span>No Processed Sugar</span></div>
-                </div>
-                <div class="card">
-                    <h3 style="margin-bottom: 15px; font-size: 1rem; color: #aaa;">// HYGIENE</h3>
-                    <div class="checklist-item"><input type="checkbox" onchange="updateXp()"> <span>Skincare Routine</span></div>
-                    <div class="checklist-item"><input type="checkbox" onchange="updateXp()"> <span>SPF 50</span></div>
-                    <div class="checklist-item"><input type="checkbox" onchange="updateXp()"> <span>Dental Care</span></div>
-                </div>
+        <div style="margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+            <div class="card">
+                <h3 style="margin-bottom: 15px; font-size: 1rem; color: #aaa;">// NUTRITION</h3>
+                <div class="checklist-item"><input type="checkbox" onchange="updateXp()"> <span>Bananas (2-3)</span></div>
+                <div class="checklist-item"><input type="checkbox" onchange="updateXp()"> <span>3L Water</span></div>
+                <div class="checklist-item"><input type="checkbox" onchange="updateXp()"> <span>No Processed Sugar</span></div>
+            </div>
+            <div class="card">
+                <h3 style="margin-bottom: 15px; font-size: 1rem; color: #aaa;">// HYGIENE</h3>
+                <div class="checklist-item"><input type="checkbox" onchange="updateXp()"> <span>Skincare Routine</span></div>
+                <div class="checklist-item"><input type="checkbox" onchange="updateXp()"> <span>SPF 50 Protection</span></div>
+                <div class="checklist-item"><input type="checkbox" onchange="updateXp()"> <span>Dental Protocol</span></div>
             </div>
         </div>
     </div>
@@ -232,20 +154,16 @@
         <div class="card">
             <h2 style="font-family: 'Outfit'; margin-bottom: 20px; text-align: center;">Diagnostic Protocol</h2>
             <div id="scan-box" class="scan-container">
-                <p id="lock-msg" style="color: #666; font-family: 'JetBrains Mono'; transition: 0.3s;">SYSTEM LOCKED: NEED 300 POINTS</p>
-                
+                <p id="lock-msg" style="color: #666; font-family: 'JetBrains Mono';">SYSTEM LOCKED: NEED 300 POINTS</p>
                 <input type="file" id="selfie-input" accept="image/*" style="display: none;" onchange="handleFile(this)">
                 <button id="scanner-upload-btn" onclick="document.getElementById('selfie-input').click()">Upload Photo</button>
-                
                 <div class="scan-window" id="scan-window">
                     <div id="scanner-line"></div>
                     <img id="selfie-preview" src="" style="width: 100%; display: block;">
                 </div>
-
                 <div id="results" class="results-box">
                     <p style="color: var(--accent); margin-bottom: 10px;">[ DIAGNOSTIC REPORT ]</p>
-                    <ul id="dynamic-results-list" style="list-style: none; color: #bbb; line-height: 1.8;">
-                        </ul>
+                    <ul id="dynamic-results-list" style="list-style: none; color: #bbb; line-height: 1.8;"></ul>
                 </div>
             </div>
         </div>
@@ -254,18 +172,26 @@
     <div id="intel" class="page">
         <div class="card">
             <h2>Intel Brief</h2>
-            <p style="color:#888; margin-top: 15px;">The protocol requires absolute discipline. Physical optimization is 80% habit, 20% genetics. Control the 80%.</p>
+            <p style="color:#888; margin-top: 15px;">Focus on variables you control. Aesthetic and mental optimization are the results of long-term adherence.</p>
         </div>
     </div>
-
 </div>
 
 <script>
-    // --- CLOCK ---
-    function updateClock() {
-        document.getElementById('time-display').innerText = new Date().toLocaleTimeString();
-    }
+    // --- CORE SYSTEM: CLOCK & RESET ---
+    function updateClock() { document.getElementById('time-display').innerText = new Date().toLocaleTimeString(); }
     setInterval(updateClock, 1000);
+
+    function checkMidnightReset() {
+        const lastDate = localStorage.getItem('last_protocol_date');
+        const today = new Date().toDateString();
+        if (lastDate !== today) {
+            localStorage.removeItem('protocol_progress');
+            localStorage.setItem('last_protocol_date', today);
+            return true;
+        }
+        return false;
+    }
 
     // --- NAVIGATION ---
     function showPage(pageId, btn) {
@@ -275,7 +201,7 @@
         btn.classList.add('active');
     }
 
-    // --- XP & PERSISTENCE ---
+    // --- PROGRESS ENGINE ---
     function updateXp() {
         const checks = document.querySelectorAll('input[type="checkbox"]');
         const checkedIndexes = [];
@@ -302,86 +228,113 @@
         }
     }
 
+    // --- AUDIO ENGINE (YOUTUBE API) ---
+    var tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    var firstScriptTag = document.getElementsByTagName('script')[0];
+    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+    var player;
+    let isPlaying = false;
+
+    function onYouTubeIframeAPIReady() {
+        player = new YT.Player('player', {
+            height: '0',
+            width: '0',
+            videoId: 'IaBz6l7BHfQ',
+            playerVars: { 'autoplay': 1, 'loop': 1, 'playlist': 'IaBz6l7BHfQ', 'controls': 0 },
+            events: { 'onReady': onPlayerReady, 'onStateChange': onPlayerStateChange }
+        });
+    }
+
+    function onPlayerReady(event) {
+        event.target.playVideo();
+        document.getElementById('audio-control').innerText = "SYSTEM AUDIO: ON";
+    }
+
+    function onPlayerStateChange(event) {
+        const card = document.getElementById('main-stat-card');
+        const btn = document.getElementById('audio-control');
+        if (event.data === YT.PlayerState.PLAYING) {
+            isPlaying = true;
+            btn.innerText = "SYSTEM AUDIO: ON";
+            btn.style.borderColor = "var(--accent)";
+            card.classList.add('pulse-active');
+        } else {
+            isPlaying = false;
+            btn.innerText = "SYSTEM AUDIO: OFF";
+            btn.style.borderColor = "#333";
+            card.classList.remove('pulse-active');
+        }
+    }
+
+    function toggleAudio() {
+        if (!isPlaying) { player.playVideo(); } else { player.pauseVideo(); }
+    }
+
+    // Auto-unlock audio on first click
+    document.addEventListener('click', () => { if(player && !isPlaying) player.playVideo(); }, {once: true});
+
+    // --- BIOMETRIC SIMULATOR ---
+    const buildSnippet = (parts) => parts.map(p => p[Math.floor(Math.random() * p.length)]).join(' ');
+
+    function generateReport() {
+        const list = document.getElementById('dynamic-results-list');
+        const structure = buildSnippet([
+            ["Symmetry detection:", "Zygomatic alignment:", "Mandibular mapping:"],
+            ["optimized at", "peaking at", "verified at"],
+            ["92.4%.", "94.7%.", "91.2%."],
+            ["Maintain posture.", "Execute tension release."]
+        ]);
+        const dermal = buildSnippet([
+            ["Dermal luminosity", "Skin barrier integrity"],
+            ["is within", "maintaining"],
+            ["optimal range.", "superior clarity."],
+            ["Continue SPF-50.", "Optimize hydration."]
+        ]);
+        list.innerHTML = `
+            <li>> <span class="stat-val">STRUCTURE:</span> ${structure}</li>
+            <li>> <span class="stat-val">DERMAL:</span> ${dermal}</li>
+            <li>> <span class="stat-val">VERDICT:</span> Intelligence engine confirms ${Math.floor(Math.random() * 5 + 95)}% alignment.</li>
+        `;
+    }
+
+    function handleFile(input) {
+        if (input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('selfie-preview'), windowDiv = document.getElementById('scan-window'), 
+                      line = document.getElementById('scanner-line'), lockMsg = document.getElementById('lock-msg'), 
+                      results = document.getElementById('results'), uploadBtn = document.getElementById('scanner-upload-btn');
+                preview.src = e.target.result;
+                windowDiv.style.display = "block";
+                uploadBtn.style.display = "none";
+                generateReport();
+                const steps = ["MAPPING COORDINATES...", "CALIBRATING BONE DENSITY...", "EXTRACTING DATA..."];
+                let stepIdx = 0;
+                const statusInterval = setInterval(() => {
+                    lockMsg.innerText = steps[stepIdx];
+                    stepIdx++;
+                    if(stepIdx >= steps.length) clearInterval(statusInterval);
+                }, 800);
+                line.style.animation = "scanMove 2s ease-in-out infinite";
+                setTimeout(() => {
+                    line.style.display = "none"; lockMsg.style.display = "none";
+                    results.style.display = "block";
+                }, 3000);
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
     window.onload = function() {
+        checkMidnightReset();
         const savedData = JSON.parse(localStorage.getItem('protocol_progress')) || [];
         const checks = document.querySelectorAll('input[type="checkbox"]');
         savedData.forEach(index => { if(checks[index]) checks[index].checked = true; });
         renderStats(savedData.length, checks.length);
         updateClock();
     };
-
-    // --- AI PROMPT ENGINE ---
-    const feedbackData = {
-        bone: [
-            "Mandibular definition: Sufficient. Increase electrolyte balance for vascularity.",
-            "Zygomatic prominence: Symmetrical. Maintain current BF% for visibility.",
-            "Supraorbital ridge: Structural integrity verified. Focus on orbital hydration.",
-            "Facial Symmetry Index: 94%. Postural correction recommended for cervical alignment.",
-            "Gonial Angle: Optimized. Avoid excessive sodium to prevent soft-tissue inflammation."
-        ],
-        skin: [
-            "Dermal clarity: High. UV damage minimal. Maintain SPF-50 protocol.",
-            "Sebum levels: Fluctuating. Implement double-cleansing for pore refinement.",
-            "Luminosity: 88%. Increase Vitamin C intake for oxidative protection.",
-            "Skin texture: Minor inflammation detected. Reduce processed dairy intake.",
-            "Collagen density: Optimal. Continue current hydration cycle (3L+)."
-        ],
-        vitality: [
-            "Ocular vitality: Slight fatigue detected. Cycle 7-9 hours of restorative sleep.",
-            "Craniofacial tension: Moderate. Practice jaw relaxation drills to avoid hypertrophy.",
-            "Posture alignment: 5° forward head tilt. Initiate daily neck strengthening.",
-            "Lymphatic drainage: Sluggish. Implement cold-exposure therapy.",
-            "Metabolic markers: Consistency is key. Protocol adherence at 100%."
-        ]
-    };
-
-    function getRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-
-    function generateReport() {
-        const list = document.getElementById('dynamic-results-list');
-        list.innerHTML = `
-            <li>> <strong style="color: #fff;">Structure:</strong> ${getRandom(feedbackData.bone)}</li>
-            <li>> <strong style="color: #fff;">Dermal:</strong> ${getRandom(feedbackData.skin)}</li>
-            <li>> <strong style="color: #fff;">System:</strong> ${getRandom(feedbackData.vitality)}</li>
-            <li>> <strong style="color: #fff;">Verdict:</strong> Continue Protocol. Efficiency rising.</li>
-        `;
-    }
-
-    // --- SCANNER LOGIC ---
-    function handleFile(input) {
-        const file = input.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const preview = document.getElementById('selfie-preview'), windowDiv = document.getElementById('scan-window'), 
-                      line = document.getElementById('scanner-line'), lockMsg = document.getElementById('lock-msg'), 
-                      results = document.getElementById('results'), uploadBtn = document.getElementById('scanner-upload-btn');
-
-                preview.src = e.target.result;
-                windowDiv.style.display = "block";
-                uploadBtn.style.display = "none";
-                generateReport(); // Prep unique data
-                
-                const steps = ["MAPPING FACIAL COORDINATES...", "CALIBRATING BONE DENSITY...", "EXTRACTING DERMAL DATA...", "FINALIZING REPORT..."];
-                let stepIdx = 0;
-                const statusInterval = setInterval(() => {
-                    lockMsg.innerText = steps[stepIdx];
-                    stepIdx++;
-                    if(stepIdx >= steps.length) clearInterval(statusInterval);
-                }, 750);
-
-                line.style.animation = "scanMove 2s ease-in-out infinite";
-
-                setTimeout(() => {
-                    line.style.display = "none";
-                    lockMsg.style.display = "none";
-                    results.style.display = "block";
-                    results.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, fill: 'forwards' });
-                }, 3000);
-            }
-            reader.readAsDataURL(file);
-        }
-    }
 </script>
 </body>
 </html>
